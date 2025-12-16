@@ -1,7 +1,6 @@
 import { Star, MapPin } from 'lucide-react';
 import Image from 'next/image';
 
-// Typujemy propsy zgodnie z Twoim modelem Prisma (w uproszczeniu)
 interface HotelCardProps {
   name: string;
   city: string;

@@ -1,0 +1,62 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id         Int       @id @default(autoincrement())
+  first_name String    @db.VarChar(255)
+  last_name  String    @db.VarChar(255)
+  email      String    @unique @db.VarChar(255)
+  telephone  String    @db.VarChar(20) 
+  
+  bookings   Booking[] 
+}
+
+model Room {
+  id              Int       @id @default(autoincrement())
+  room_name       String    @db.VarChar(255) 
+  room_number     Int
+  type            String    @db.VarChar(255)
+  capacity        Int
+  price_per_night Int       
+  is_active       Boolean   @default(true)
+  photo           Bytes?    /
+  rating          Int?      @db.SmallInt 
+
+  bookings        Booking[]
+}
+
+model Booking {
+  id           Int       @id @default(autoincrement())
+  check_in     DateTime
+  check_out    DateTime
+  status       Boolean   @default(false) 
+  when_created DateTime  @default(now())
+
+  // Relacje (klucze obce)
+  customer_id  Int
+  customer     Customer  @relation(fields: [customer_id], references: [id])
+  
+  room_id      Int
+  room         Room      @relation(fields: [room_id], references: [id])
+  
+  payment      Payment? 
+}
+
+model Payment {
+  id           Int      @id @default(autoincrement())
+  amount       Int
+  payment_date DateTime @default(now())
+  method       String   @db.VarChar(255)
+
+  // Relacja
+  booking_id   Int      @unique 
+  booking      Booking  @relation(fields: [booking_id], references: [id])
+}
