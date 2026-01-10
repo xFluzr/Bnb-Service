@@ -1,17 +1,16 @@
-# Zmieniamy system na Debian (slim) - koniec walki z Alpine!
-FROM node:20-slim
+FROM node:20-alpine
 
 WORKDIR /app
 
-# Debian używa apt-get, a nie apk. To instaluje OpenSSL bez błędów.
-RUN apt-get update -y && apt-get install -y openssl ca-certificates
+# Instalujemy tylko podstawowego OpenSSL, tak jak w standardzie
+RUN apk add --no-cache openssl
 
 COPY package*.json ./
 COPY prisma ./prisma/
 
 RUN npm install
 
-# Generujemy klienta Prisma
+# To pobierze poprawny silnik pod ten system
 RUN npx prisma generate
 
 COPY . .
