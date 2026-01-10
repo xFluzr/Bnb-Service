@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # --- SERWIS 1: BAZA DANYCH ---
+  db:
+    image: postgres:15-alpine
+    container_name: moje-bnb-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: haslo!
+      POSTGRES_DB: Bnb_service
+    ports:
+      - "3005:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  # --- SERWIS 2: APLIKACJA ---
+  app:
+    build: .
+    container_name: moje-bnb-app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://postgres:haslo!@db:5432/Bnb_service?schema=public"
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      - db
+
+volumes:
+  db_data:

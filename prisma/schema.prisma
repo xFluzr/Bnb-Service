@@ -2,8 +2,9 @@
 
 generator client {
   provider = "prisma-client-js"
+  // To wystarczy. Prisma sama wykryje Alpine.
+  binaryTargets = ["native"]
 }
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -15,48 +16,48 @@ model Customer {
   last_name  String    @db.VarChar(255)
   email      String    @unique @db.VarChar(255)
   telephone  String    @db.VarChar(20) 
-  
-  bookings   Booking[] 
+  bookings   Booking[]
+
+  @@map("Customers")
 }
 
 model Room {
   id              Int       @id @default(autoincrement())
-  room_name       String    @db.VarChar(255) 
+  room_name       String?   @db.VarChar(255)
   room_number     Int
   type            String    @db.VarChar(255)
   capacity        Int
-  price_per_night Int       
+  price_per_night Int
   is_active       Boolean   @default(true)
-  photo           Bytes?    /
-  rating          Int?      @db.SmallInt 
-
+  photo           String?   
+  rating          Int?      @db.SmallInt // ZMIANA: Znak zapytania (opcjonalne)
   bookings        Booking[]
+
+  @@map("Room")
 }
 
 model Booking {
-  id           Int       @id @default(autoincrement())
-  check_in     DateTime
-  check_out    DateTime
-  status       Boolean   @default(false) 
-  when_created DateTime  @default(now())
-
-  // Relacje (klucze obce)
+  id           Int      @id @default(autoincrement())
   customer_id  Int
-  customer     Customer  @relation(fields: [customer_id], references: [id])
-  
   room_id      Int
-  room         Room      @relation(fields: [room_id], references: [id])
-  
-  payment      Payment? 
+  check_in     DateTime @db.Date
+  check_out    DateTime @db.Date
+  status       String   @default("confirmed") // ZMIANA: Domyślny status
+  when_created DateTime @default(now()) @db.Date
+  customer     Customer @relation(fields: [customer_id], references: [id])
+  room         Room     @relation(fields: [room_id], references: [id])
+  payment      Payment?
+
+  @@map("Booking")
 }
 
 model Payment {
   id           Int      @id @default(autoincrement())
+  booking_id   Int      @unique
   amount       Int
-  payment_date DateTime @default(now())
+  payment_date DateTime @default(now()) @db.Date 
   method       String   @db.VarChar(255)
-
-  // Relacja
-  booking_id   Int      @unique 
   booking      Booking  @relation(fields: [booking_id], references: [id])
+  
+  @@map("Payment")
 }

@@ -1,7 +1,6 @@
 import SearchBar from './components/SearchBar';
 import HotelCard from './components/HotelCard';
 
-// Przykładowe dane (zastąp je danymi z Prisma)
 const MOCK_HOTELS = [
   {
     id: 1,
@@ -35,8 +34,6 @@ const MOCK_HOTELS = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-gray-100">
-      
-      {/* Hero Section (Nagłówek) */}
       <div className="bg-blue-900 text-white pt-10 pb-20 px-4">
         <div className="max-w-5xl mx-auto">
           <h1 className="text-5xl font-bold mb-4">Znajdź swój kolejny pobyt</h1>
@@ -44,12 +41,10 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Wyszukiwarka */}
       <div className="px-4">
         <SearchBar />
       </div>
 
-      {/* Sekcja Wyników */}
       <div className="max-w-5xl mx-auto px-4 py-12">
         <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold text-gray-800">Odkryj Polskę</h2>
