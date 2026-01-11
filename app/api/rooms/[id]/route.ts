@@ -3,13 +3,11 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// METODA GET (Pobieranie pokoju)
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> } // ZMIANA: Promise
+  { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    // ZMIANA: await params
     const { id } = await params;
     const roomId = parseInt(id);
 
@@ -27,13 +25,12 @@ export async function GET(
   }
 }
 
-// METODA PATCH (Edycja pokoju)
 export async function PATCH(
   request: Request,
-  { params }: { params: Promise<{ id: string }> } // ZMIANA: Promise
+  { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const { id } = await params; // ZMIANA: await params
+    const { id } = await params;
     const roomId = parseInt(id);
     
     const body = await request.json();

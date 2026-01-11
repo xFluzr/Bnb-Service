@@ -3,13 +3,12 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// 1. GET - Pobranie pojedynczej rezerwacji
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> } // ZMIANA: Promise
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params; // ZMIANA: await params
+    const { id } = await params; 
     const bookingId = parseInt(id);
 
     const booking = await prisma.booking.findUnique({
@@ -30,17 +29,14 @@ export async function GET(
   }
 }
 
-// 2. PATCH - Zmiana statusu (np. zameldowanie)
 export async function PATCH(
   request: Request,
-  { params }: { params: Promise<{ id: string }> } // ZMIANA: Promise
+  { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const { id } = await params; // ZMIANA: await params
+    const { id } = await params;
     const bookingId = parseInt(id);
     
-    // Opcjonalnie: można pobrać body, jeśli chcesz zmieniać status dynamicznie
-    // const body = await request.json(); 
     
     const updatedBooking = await prisma.booking.update({
       where: { id: bookingId },
@@ -53,13 +49,12 @@ export async function PATCH(
   }
 }
 
-// 3. DELETE - Usuwanie rezerwacji
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ id: string }> } // ZMIANA: Promise
+  { params }: { params: Promise<{ id: string }> } 
 ) {
   try {
-    const { id } = await params; // ZMIANA: await params
+    const { id } = await params; 
     const bookingId = parseInt(id);
     
     await prisma.booking.delete({

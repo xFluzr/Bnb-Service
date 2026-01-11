@@ -23,17 +23,20 @@ model Customer {
 
 model Room {
   id              Int       @id @default(autoincrement())
-  room_name       String?   @db.VarChar(255)
-  room_number     Int
-  type            String    @db.VarChar(255)
+  room_name       String?   @map("room_name")
+  room_number     Int       @unique
+  type            String
   capacity        Int
   price_per_night Int
   is_active       Boolean   @default(true)
-  photo           String?   
-  rating          Int?      @db.SmallInt // ZMIANA: Znak zapytania (opcjonalne)
-  bookings        Booking[]
+  rating          Float?
+  photo           String?
+  
+  // NOWE POLA:
+  city            String    @default("Rzeszów") 
+  reviews_count   Int       @default(0)        
 
-  @@map("Room")
+  bookings        Booking[]
 }
 
 model Booking {
