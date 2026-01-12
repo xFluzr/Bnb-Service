@@ -1,10 +1,8 @@
-// prisma/schema.prisma
-
 generator client {
   provider = "prisma-client-js"
-  // To wystarczy. Prisma sama wykryje Alpine.
   binaryTargets = ["native"]
 }
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -45,7 +43,7 @@ model Booking {
   room_id      Int
   check_in     DateTime @db.Date
   check_out    DateTime @db.Date
-  status       String   @default("confirmed") // ZMIANA: Domyślny status
+  status       String   @default("confirmed")
   when_created DateTime @default(now()) @db.Date
   customer     Customer @relation(fields: [customer_id], references: [id])
   room         Room     @relation(fields: [room_id], references: [id])

@@ -1,11 +1,11 @@
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 export async function GET() {
   try {
-    const today = new Date();   
+    const today = new Date();
     const startOfDay = new Date(today.setHours(0, 0, 0, 0));
     const endOfDay = new Date(today.setHours(23, 59, 59, 999));
 
@@ -13,17 +13,20 @@ export async function GET() {
       where: {
         check_in: {
           gte: startOfDay,
-          lte: endOfDay
-        }
+          lte: endOfDay,
+        },
       },
       include: {
         customer: true,
-        room: true
-      }
+        room: true,
+      },
     });
 
     return NextResponse.json(bookingsToday);
   } catch (error) {
-    return NextResponse.json({ error: 'Błąd pobierania dzisiejszych rezerwacji' }, { status: 500 });
+    return NextResponse.json(
+      { error: "Błąd pobierania dzisiejszych rezerwacji" },
+      { status: 500 }
+    );
   }
 }
