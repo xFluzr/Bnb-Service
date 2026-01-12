@@ -1,65 +1,180 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
+import SearchBar from "./components/SearchBar";
+import HotelCard from "./components/HotelCard";
+
+interface RoomFromDB {
+  id: number;
+  room_name: string | null;
+  room_number: number;
+  type: string;
+  price_per_night: number;
+  capacity: number;
+  photo: string | null;
+  rating: number | null;
+  city: string;
+  reviews_count: number;
+}
 
 export default function Home() {
+  const [rooms, setRooms] = useState<RoomFromDB[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [sortOption, setSortOption] = useState("recommended");
+
+  const [destination, setDestination] = useState("");
+  const [guests, setGuests] = useState(2);
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+
+  const fetchRooms = async (
+    pageNumber: number,
+    currentSort: string,
+    resetList = false
+  ) => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: pageNumber.toString(),
+        sort: currentSort,
+        search: destination,
+        guests: guests.toString(),
+        checkIn: checkIn,
+        checkOut: checkOut,
+      });
+
+      const res = await fetch(`/api/rooms?${params.toString()}`);
+      const data = await res.json();
+
+      if (resetList) {
+        setRooms(data.data);
+      } else {
+        setRooms((prev) => [...prev, ...data.data]);
+      }
+
+      setHasMore(data.meta.hasMore);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRooms(1, sortOption, true);
+  }, []);
+
+  const handleSearch = () => {
+    setPage(1);
+    fetchRooms(1, sortOption, true);
+  };
+
+  const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newSort = e.target.value;
+    setSortOption(newSort);
+    setPage(1);
+    fetchRooms(1, newSort, true);
+  };
+
+  const handleShowMore = () => {
+    const nextPage = page + 1;
+    setPage(nextPage);
+    fetchRooms(nextPage, sortOption, false);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-gray-100">
+      <div className="bg-blue-900 text-white pt-10 pb-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <h1 className="text-5xl font-bold mb-4">Znajdź swój kolejny pobyt</h1>
+          <p className="text-xl">
+            Szukaj ofert w hotelach, domach i nie tylko...
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      <div className="px-4">
+        <SearchBar
+          destination={destination}
+          setDestination={setDestination}
+          checkIn={checkIn}
+          setCheckIn={setCheckIn}
+          checkOut={checkOut}
+          setCheckOut={setCheckOut}
+          guests={guests}
+          setGuests={setGuests}
+          onSearch={handleSearch}
+        />
+      </div>
+
+      <div className="max-w-5xl mx-auto px-4 py-12">
+        <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+          <div className="flex items-baseline gap-4">
+            <h2 className="text-2xl font-bold text-gray-800">Odkryj wyniki</h2>
+            <span className="text-gray-500">
+              {rooms.length} ofert widocznych
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700">
+              Sortuj według:
+            </label>
+            <select
+              value={sortOption}
+              onChange={handleSortChange}
+              className="border border-gray-300 rounded-md p-2 text-sm bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer"
+            >
+              <option value="recommended">Polecane</option>
+              <option value="price_asc">Cena: od najniższej</option>
+              <option value="price_desc">Cena: od najwyższej</option>
+              <option value="rating_desc">Ocena: najwyższa</option>
+              <option value="capacity_desc">Liczba osób: największa</option>
+            </select>
+          </div>
         </div>
-      </main>
-    </div>
+
+        <div className="grid grid-cols-1 gap-6">
+          {rooms.map((room) => (
+            <HotelCard
+              key={room.id}
+              name={
+                room.room_name || `Pokój ${room.type} nr ${room.room_number}`
+              }
+              city={room.city}
+              id={room.id}
+              price={room.price_per_night}
+              rating={room.rating || 0}
+              reviewCount={room.reviews_count}
+              capacity={room.capacity}
+              imageUrl={
+                room.photo ||
+                "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=1000"
+              }
+            />
+          ))}
+
+          {rooms.length === 0 && !loading && (
+            <p className="text-center text-gray-500 py-10">
+              Brak dostępnych pokoi spełniających kryteria.
+            </p>
+          )}
+        </div>
+
+        {hasMore && (
+          <div className="flex justify-center mt-10">
+            <button
+              onClick={handleShowMore}
+              disabled={loading}
+              className="bg-white border border-blue-600 text-blue-600 hover:bg-blue-50 font-bold py-3 px-10 rounded-full transition shadow-sm disabled:opacity-50"
+            >
+              {loading ? "Ładowanie..." : "Zobacz więcej wyników"}
+            </button>
+          </div>
+        )}
+      </div>
+    </main>
   );
 }

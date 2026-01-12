@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id         Int       @id @default(autoincrement())
+  first_name String    @db.VarChar(255)
+  last_name  String    @db.VarChar(255)
+  email      String    @unique @db.VarChar(255)
+  telephone  String    @db.VarChar(20) 
+  bookings   Booking[]
+
+  @@map("Customers")
+}
+
+model Room {
+  id              Int       @id @default(autoincrement())
+  room_name       String?   @map("room_name")
+  room_number     Int       @unique
+  type            String
+  capacity        Int
+  price_per_night Int
+  is_active       Boolean   @default(true)
+  rating          Float?
+  photo           String?
+  
+  // NOWE POLA:
+  city            String    @default("Rzeszów") 
+  reviews_count   Int       @default(0)        
+
+  bookings        Booking[]
+}
+
+model Booking {
+  id           Int      @id @default(autoincrement())
+  customer_id  Int
+  room_id      Int
+  check_in     DateTime @db.Date
+  check_out    DateTime @db.Date
+  status       String   @default("confirmed")
+  when_created DateTime @default(now()) @db.Date
+  customer     Customer @relation(fields: [customer_id], references: [id])
+  room         Room     @relation(fields: [room_id], references: [id])
+  payment      Payment?
+
+  @@map("Booking")
+}
+
+model Payment {
+  id           Int      @id @default(autoincrement())
+  booking_id   Int      @unique
+  amount       Int
+  payment_date DateTime @default(now()) @db.Date 
+  method       String   @db.VarChar(255)
+  booking      Booking  @relation(fields: [booking_id], references: [id])
+  
+  @@map("Payment")
+}
