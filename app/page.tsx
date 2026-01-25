@@ -47,7 +47,7 @@ export default function Home() {
 
       const res = await fetch(`/api/rooms?${params.toString()}`);
       const data = await res.json();
-
+      console.log("")
       if (resetList) {
         setRooms(data.data);
       } else {

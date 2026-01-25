@@ -9,7 +9,7 @@ export async function GET() {
       include: {
         customer: true,
         room: true,
-        payment: true, // Dołączamy informację o płatności
+        payment: true,
       },
       orderBy: { check_in: "desc" },
     });
