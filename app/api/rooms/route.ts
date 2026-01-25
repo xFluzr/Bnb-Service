@@ -7,7 +7,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
   const page = parseInt(searchParams.get("page") || "1");
-  const limit = 3;
+  const limit = 2;
   const skip = (page - 1) * limit;
 
   const search = searchParams.get("search") || "";

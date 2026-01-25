@@ -1,5 +1,4 @@
-/* TODO */
-// DODAC SERDUSZKA DO BAZY DANYCH A NIE TYLKO LOKALNIE
+
 import { useState } from "react";
 import { MapPin, Heart } from "lucide-react";
 import Image from "next/image";
