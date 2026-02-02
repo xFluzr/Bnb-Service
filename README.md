@@ -61,27 +61,75 @@ Celem projektu jest zapewnienie użytkownikom intuicyjnego interfejsu do:
 
 ## 4. Instalacja i uruchomienie
 
-### Konfiguracja środowiska
+### Krok 1: Konfiguracja środowiska
 W katalogu głównym projektu należy utworzyć plik `.env`:
 
 ```env
 DATABASE_URL="postgresql://postgres:haslo!@db:5432/Bnb_service?schema=public"
 ```
 
+### Krok 2: Uruchomienie projektu z seedowaniem
+
+Projekt korzysta z **Docker Compose**, który automatycznie:
+- tworzy kontener z bazą danych PostgreSQL,
+- inicjalizuje bazę danych wraz z przykładowymi danymi (seed) z pliku `init.sql`,
+- uruchamia aplikację Next.js.
+
+#### Uruchomienie:
+```bash
+docker compose up --build
+```
+
+Podczas pierwszego uruchomienia:
+- Baza danych zostanie utworzona automatycznie.
+- Plik `init.sql` załaduje początkową strukturę tabel oraz **przykładowe dane** (seedowanie).
+- Aplikacja będzie dostępna pod adresem: [http://localhost:3000](http://localhost:3000)
+
+#### Zatrzymanie aplikacji:
+```bash
+docker compose down
+```
+
+#### Całkowite usunięcie wraz z danymi bazy:
+```bash
+docker compose down -v
+```
+
+> **Uwaga:** Polecenie `docker compose down -v` usuwa wolumen `db_data`, co skutkuje utratą wszystkich danych w bazie.
+
+### Krok 3: Weryfikacja działania
+
+Po uruchomieniu aplikacji:
+1. Otwórz przeglądarkę i przejdź do [http://localhost:3000](http://localhost:3000)
+2. Sprawdź dostępność przykładowych ofert mieszkań
+3. Przetestuj funkcje filtrowania i rezerwacji
+
 ## 5. Kod i konfiguracja
 
-### Zarządzanie danymi
-Dane dla bazy danych:
+### Zarządzanie danymi (seed)
 
-Plik inicjalizacyjny (`init.sql`) jest wykonywany automatycznie podczas pierwszego uruchomienia kontenera bazy danych.
+Plik `init.sql` zawiera:
+- **Definicje tabel:** `Room`, `Customers`, `Booking`, `Payment`
+- **Przykładowe dane:**
+  - 8 pokoi z różnymi typami (VIP, Standard, Economy, Family)
+  - 6 klientów
+  - 9 przykładowych rezerwacji
+  - 5 płatności
+
+Plik `init.sql` jest **automatycznie wykonywany** podczas pierwszego uruchomienia kontenera bazy danych dzięki montowaniu wolumenu w `docker-compose.yml`:
+
+```yaml
+volumes:
+  - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+```
 
 ### Trwałość danych
 Dane PostgreSQL przechowywane są w wolumenie: **db_data**.
 Dzięki temu usunięcie kontenerów nie powoduje utraty zapisanych danych.
 
 ### Porty
-#### Aplikacja wewnątrz kontenera działa na porcie: **3000**
-#### Baza danych na porcie: 3005 
+- **Aplikacja:** port `3000` (dostępna w przeglądarce)
+- **Baza danych:** port `3005` (mapowany z wewnętrznego `5432`) 
 
 
 ## 6. Funkcjonalności
@@ -123,18 +171,17 @@ Modele są powiązane relacjami logicznymi, zapewniającymi spójność danych.
 #### /main – stabilna wersja kodu źródłowego
 
 
-## 8.Wdrożenie
+## 8. Wdrożenie
 
-aplikacja przystosowana do pracy w środowisku skonteneryzowanym,
-
-eliminacja różnic pomiędzy systemami operacyjnymi,
-
-kontenery posiadają politykę restartu:
-
-restart: always
+### Środowisko skonteneryzowane
+- Aplikacja przystosowana do pracy w środowisku skonteneryzowanym.
+- Eliminacja różnic pomiędzy systemami operacyjnymi.
+- Kontenery posiadają politykę restartu: `restart: always`.
 
 ### Czyszczenie środowiska
 
 Aby całkowicie usunąć kontenery wraz z danymi bazy danych, należy wykonać:
 
-**docker compose down -v**
+```bash
+docker compose down -v
+```
